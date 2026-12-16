@@ -1,50 +1,100 @@
 # Enterprise Web Data Pipeline
 
-A production-minded web data extraction and ETL project built with Python. It demonstrates respectful crawling, resilient HTTP requests, structured parsing, validation, persistent storage, and reproducible runs.
+A portfolio-grade Python ETL project demonstrating respectful web extraction, resilient HTTP requests, data normalization, validation, persistent storage, and analytics.
 
-> **Learning target:** [Books to Scrape](https://books.toscrape.com/), a public demo website designed for scraping practice. Do not point this crawler at sites unless you have permission and have checked their terms and robots policy.
+**Demo source:** [Books to Scrape](https://books.toscrape.com/), a website purpose-built for scraping practice. Only use crawlers on sources where you have permission and have reviewed the terms and robots policy.
 
-## What it does
+## Capabilities
 
-- Crawls paginated catalogue pages with configurable request pacing.
-- Retries transient HTTP failures with exponential backoff.
-- Parses product title, price, availability, rating, and product URL.
-- Normalizes records and validates required fields.
-- Writes results to CSV and SQLite, with optional PostgreSQL upserts.
-- Includes an interactive Streamlit analytics dashboard with filters and CSV export.
-- Logs progress and failures; supports a page limit for controlled runs.
-- Includes unit tests for parsing and normalization.
+- Paginated catalogue crawling with configurable request pacing.
+- Bounded retries for transient HTTP failures and network errors.
+- Extraction of title, price, availability, rating, product URL, and source page.
+- CSV and SQLite storage with idempotent upserts.
+- Optional PostgreSQL warehouse sink using DATABASE_URL.
+- Streamlit dashboard with summary metrics, charts, title search, and CSV export.
+- Unit tests for parsing and database persistence.
+- Docker packaging and GitHub Actions CI.
 
 ## Architecture
 
 ```text
-HTTP source -> Fetcher -> Parser -> Normalizer -> CSV / SQLite
-                    \-> structured logs
+Demo website -> HTTP fetcher -> HTML parser -> normalized records
+                                                |-> CSV
+                                                |-> SQLite -> Streamlit dashboard
+                                                |-> PostgreSQL (optional)
 ```
 
-## Quick start
+## Local setup
 
-Python 3.10+ and pip. Docker is optional.
+Python 3.10+ is required.
 
 ```bash
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+Run a small, controlled extraction:
+
+```bash
 python -m src.pipeline --max-pages 3
 ```
 
-Run all catalogue pages (be considerate and keep the default delay):
+Run the complete demo catalogue (50 pages; keep the default request delay):
 
 ```bash
 python -m src.pipeline
 ```
 
-Optional PostgreSQL destination (set a connection string in the environment; do not commit credentials):\n\n```bash\n# macOS/Linux\nexport DATABASE_URL='postgresql://user:password@localhost:5432/books'\n# PowerShell\n$env:DATABASE_URL='postgresql://user:password@localhost:5432/books'\npython -m src.pipeline --max-pages 3\n```\n\nChoose output locations:
+Choose output paths:
 
 ```bash
 python -m src.pipeline --max-pages 5 --csv data/books.csv --db data/books.sqlite
 ```
+
+## Optional PostgreSQL
+
+Set a PostgreSQL connection string in your environment. Never commit credentials.
+
+```bash
+# macOS/Linux
+export DATABASE_URL='postgresql://user:password@localhost:5432/books'
+
+# Windows PowerShell
+$env:DATABASE_URL='postgresql://user:password@localhost:5432/books'
+
+python -m src.pipeline --max-pages 3
+```
+
+The pipeline creates the books table if needed and upserts on product_url.
+
+## Analytics dashboard
+
+After extracting data, launch the dashboard:
+
+```bash
+streamlit run dashboard.py
+```
+
+The dashboard reads data/books.sqlite and shows record counts, average price, average rating, price distribution, availability, searchable records, and filtered CSV export.
+
+## Docker
+
+Run the extraction container:
+
+```bash
+docker compose run --rm scraper
+```
+
+Start the dashboard container:
+
+```bash
+docker compose up -d dashboard
+```
+
+Open http://localhost:8501. The Compose file mounts ./data so local database and CSV outputs persist.
 
 ## Tests
 
@@ -52,51 +102,29 @@ python -m src.pipeline --max-pages 5 --csv data/books.csv --db data/books.sqlite
 python -m unittest discover -s tests -v
 ```
 
-## Docker
+GitHub Actions runs this test suite on pushes and pull requests targeting main.
 
-Build and run the default three-page extraction:
+## Data dictionary
 
-```bash
-docker compose run --rm scraper
-```
-
-The Compose setup mounts the local data directory so CSV and SQLite outputs persist on your machine. Start the dashboard with `docker compose up -d dashboard` and open `http://localhost:8501`. Run extraction with `docker compose run --rm scraper`. You can also build directly with `docker build -t web-data-pipeline .`.
-
-## Developer commands
-
-If GNU Make is installed, use `make install`, `make test`, `make run`, or `make docker-run`.
-
-## Continuous integration
-
-GitHub Actions runs the unit test suite on pushes and pull requests targeting `main`. See the Actions tab for the latest run status.
-
-## Dashboard\n\nThe Streamlit dashboard reads the local SQLite database and displays extraction volume, average price, average rating, price distribution, availability, searchable records, and CSV export. Run it locally with `streamlit run dashboard.py`.\n\n## Data model
-
-| Field | Type | Description |
+| Field | Type | Meaning |
 |---|---|---|
-| title | string | Product title |
-| price | decimal string | Listed price, e.g. £51.77 |
-| availability | string | Availability text |
+| title | text | Product title |
+| price | decimal | Listed price in GBP |
+| availability | text | Source availability label |
 | rating | integer | Star rating, 1–5 |
-| product_url | string | Absolute product URL |
+| product_url | URL | Unique product identifier |
 | source_page | integer | Catalogue page number |
+| extracted_at | timestamp | Latest successful database upsert |
 
 ## Engineering decisions
 
-- **Polite by default:** one request at a time, configurable delay, clear user-agent.
-- **Resilience:** bounded retries for transient responses and network errors.
-- **Idempotent storage:** SQLite uses the product URL as a primary key and updates existing rows.
-- **Separation of concerns:** fetching, parsing, storage, and orchestration are separate modules.
-- **No secrets:** configuration is supplied through CLI flags; no credentials are required.
+- **Polite crawling:** sequential requests, configurable delay (minimum one second), identifiable user-agent.
+- **Resilience:** bounded retry policy for transient responses.
+- **Data integrity:** required-field checks and rating constraints.
+- **Idempotency:** product URL is the primary key in both database sinks.
+- **Separation of concerns:** extraction, parsing, persistence, and presentation are separated.
+- **Credential hygiene:** PostgreSQL credentials are read from environment variables.
 
-## Next production upgrades
+## Scope and production considerations
 
-1. Add Docker and a scheduled GitHub Actions workflow.
-2. Add structured metrics and run summaries.
-3. Add PostgreSQL storage and a migration layer.
-4. Add integration tests with recorded HTML fixtures.
-5. Add a dashboard for extraction quality and catalogue trends.
-
-## Disclaimer
-
-This repository is an engineering portfolio demonstration, not a commercial scraping service. Respect site terms, robots.txt, copyright, rate limits, and applicable laws.
+This is a portfolio demonstration against a practice website, not a turnkey commercial scraping service. Before using it for a client workload, add source-specific integration tests, monitoring and alerting, a documented retention policy, database migrations, and deployment-specific secret management. Respect site terms, robots.txt, copyright, rate limits, and applicable laws.
