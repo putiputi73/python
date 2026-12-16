@@ -1,6 +1,8 @@
 import unittest
 
-from src.pipeline import parse_catalogue, parse_rating
+from src.pipeline import parse_catalogue, parse_rating, run
+from pathlib import Path
+import tempfile
 
 
 SAMPLE_HTML = """
@@ -38,6 +40,12 @@ class ParserTests(unittest.TestCase):
 
     def test_empty_page(self):
         self.assertEqual(parse_catalogue("<html></html>", "https://example.com", 2), [])
+
+    def test_request_delay_must_be_at_least_one_second(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                run(1, 0.5, root / "books.csv", root / "books.sqlite")
 
 
 if __name__ == "__main__":
