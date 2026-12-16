@@ -10,7 +10,8 @@ A production-minded web data extraction and ETL project built with Python. It de
 - Retries transient HTTP failures with exponential backoff.
 - Parses product title, price, availability, rating, and product URL.
 - Normalizes records and validates required fields.
-- Writes results to CSV and SQLite.
+- Writes results to CSV and SQLite, with optional PostgreSQL upserts.
+- Includes an interactive Streamlit analytics dashboard with filters and CSV export.
 - Logs progress and failures; supports a page limit for controlled runs.
 - Includes unit tests for parsing and normalization.
 
@@ -39,7 +40,7 @@ Run all catalogue pages (be considerate and keep the default delay):
 python -m src.pipeline
 ```
 
-Choose output locations:
+Optional PostgreSQL destination (set a connection string in the environment; do not commit credentials):\n\n```bash\n# macOS/Linux\nexport DATABASE_URL='postgresql://user:password@localhost:5432/books'\n# PowerShell\n$env:DATABASE_URL='postgresql://user:password@localhost:5432/books'\npython -m src.pipeline --max-pages 3\n```\n\nChoose output locations:
 
 ```bash
 python -m src.pipeline --max-pages 5 --csv data/books.csv --db data/books.sqlite
@@ -59,7 +60,7 @@ Build and run the default three-page extraction:
 docker compose run --rm scraper
 ```
 
-The Compose setup mounts the local data directory so CSV and SQLite outputs persist on your machine. You can also build directly with `docker build -t web-data-pipeline .`.
+The Compose setup mounts the local data directory so CSV and SQLite outputs persist on your machine. Start the dashboard with `docker compose up -d dashboard` and open `http://localhost:8501`. Run extraction with `docker compose run --rm scraper`. You can also build directly with `docker build -t web-data-pipeline .`.
 
 ## Developer commands
 
@@ -69,7 +70,7 @@ If GNU Make is installed, use `make install`, `make test`, `make run`, or `make 
 
 GitHub Actions runs the unit test suite on pushes and pull requests targeting `main`. See the Actions tab for the latest run status.
 
-## Data model
+## Dashboard\n\nThe Streamlit dashboard reads the local SQLite database and displays extraction volume, average price, average rating, price distribution, availability, searchable records, and CSV export. Run it locally with `streamlit run dashboard.py`.\n\n## Data model
 
 | Field | Type | Description |
 |---|---|---|
