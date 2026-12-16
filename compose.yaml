@@ -4,3 +4,14 @@ services:
     command: ["--max-pages", "3", "--delay", "1.5", "--csv", "data/books.csv", "--db", "data/books.sqlite"]
     volumes:
       - ./data:/app/data
+
+  dashboard:
+    build: .
+    entrypoint: ["streamlit"]
+    command: ["run", "dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - scraper
