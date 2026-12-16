@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import os
 import re
 import sqlite3
 import time
@@ -143,7 +144,7 @@ def save_sqlite(books: list[Book], path: Path) -> None:
         """, [asdict(book) for book in books])
 
 
-def run(max_pages: int | None, delay: float, csv_path: Path, db_path: Path) -> int:
+def run(max_pages: int | None, delay: float, csv_path: Path, db_path: Path, postgres_url: str | None = None) -> int:
     if delay < 1.0:
         raise ValueError("Request delay must be at least 1 second to keep crawling polite.")
 
@@ -177,6 +178,10 @@ def run(max_pages: int | None, delay: float, csv_path: Path, db_path: Path) -> i
     books = list(records_by_url.values())
     save_csv(books, csv_path)
     save_sqlite(books, db_path)
+    if postgres_url:
+        from src.postgres import save_postgres
+        save_postgres(books, postgres_url)
+        logging.info("Upserted %s records into PostgreSQL", len(books))
     logging.info("Finished: %s unique books saved to CSV and SQLite", len(books))
     return len(books)
 
@@ -187,11 +192,12 @@ def main() -> None:
     parser.add_argument("--delay", type=float, default=1.5, help="Seconds between page requests (minimum 1)")
     parser.add_argument("--csv", type=Path, default=Path("data/books.csv"), help="CSV output path")
     parser.add_argument("--db", type=Path, default=Path("data/books.sqlite"), help="SQLite output path")
+    parser.add_argument("--postgres-url", default=os.getenv("DATABASE_URL"), help="Optional PostgreSQL URL; defaults to DATABASE_URL")
     args = parser.parse_args()
     if args.max_pages is not None and args.max_pages < 1:
         parser.error("--max-pages must be at least 1")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    run(args.max_pages, args.delay, args.csv, args.db)
+    run(args.max_pages, args.delay, args.csv, args.db, args.postgres_url)
 
 
 if __name__ == "__main__":
