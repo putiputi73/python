@@ -1,0 +1,6 @@
+services:
+  scraper:
+    build: .
+    command: ["--max-pages", "3", "--delay", "1.5", "--csv", "data/books.csv", "--db", "data/books.sqlite"]
+    volumes:
+      - ./data:/app/data
