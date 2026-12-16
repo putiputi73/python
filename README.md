@@ -23,7 +23,7 @@ HTTP source -> Fetcher -> Parser -> Normalizer -> CSV / SQLite
 
 ## Quick start
 
-Python 3.10+
+Python 3.10+ and pip. Docker is optional.
 
 ```bash
 python -m venv .venv
@@ -50,6 +50,24 @@ python -m src.pipeline --max-pages 5 --csv data/books.csv --db data/books.sqlite
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Docker
+
+Build and run the default three-page extraction:
+
+```bash
+docker compose run --rm scraper
+```
+
+The Compose setup mounts the local data directory so CSV and SQLite outputs persist on your machine. You can also build directly with `docker build -t web-data-pipeline .`.
+
+## Developer commands
+
+If GNU Make is installed, use `make install`, `make test`, `make run`, or `make docker-run`.
+
+## Continuous integration
+
+GitHub Actions runs the unit test suite on pushes and pull requests targeting `main`. See the Actions tab for the latest run status.
 
 ## Data model
 
