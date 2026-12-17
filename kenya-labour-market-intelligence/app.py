@@ -17,7 +17,10 @@ if uploaded:
     source_label = "Uploaded dataset"
 elif DATA.exists():
     raw = pd.read_csv(DATA)
-    source_label = "Bundled demonstration dataset"
+    if "is_synthetic" in raw.columns and not raw["is_synthetic"].astype(str).str.lower().isin(["true", "1"]).all():
+        source_label = "Saved real job-posting dataset"
+    else:
+        source_label = "Bundled synthetic demonstration dataset"
 else:
     # Generate the demo dataset automatically on first launch.
     raw = generate()
