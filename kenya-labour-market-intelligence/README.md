@@ -13,7 +13,7 @@ Jobseekers, recruiters and workforce planners need structured evidence about wha
 - Skill frequency, job-demand and posting-trend visualisations.
 - Downloadable filtered data.
 - SQL schema for a relational job-postings and extracted-skills store.
-- Automated tests for data quality and core analytics.
+- Automated tests for data quality, analytics and SQLite persistence.
 
 ## Ingest current Kenya job adverts (API)
 
@@ -25,13 +25,13 @@ The project includes an optional API ingestion script for current Kenya job adve
    - macOS/Linux: `export HEADCOUNTLABS_API_KEY="your_key"`
 3. Install dependencies, then run a small first pull:
    ```bash
-   python fetch_jobs.py --max-pages 2 --page-size 100
+   python sync_jobs.py --max-pages 2 --page-size 100
    ```
-4. The script writes current Kenya records to `data/job_postings.csv`. Restart Streamlit; the dashboard will load the saved real dataset instead of generating demo data.
+4. The sync script upserts records into `data/jobs.sqlite3` (one row per canonical job ID), records sync history, and exports the full latest snapshot to `data/job_postings.csv`. Re-running it is safe: unchanged IDs are not duplicated, changed records are updated, and new IDs are inserted. Restart Streamlit; the dashboard loads the saved CSV instead of generating demo data.
 
 The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
 
-## Official Kenya context
+## Repeatable local sync\n\nUse the SQLite database as the durable local store and the CSV as the dashboard interchange file. The database and downloaded data are excluded from Git by `.gitignore`. To inspect the stored snapshot or sync log, import `load_jobs` and `sync_history` from `storage.py`. The current sync command performs a bounded current-jobs refresh; the provider also documents a dedicated changes feed for a later incremental-sync enhancement.\n\n## Official Kenya context
 
 For national labour-market indicators and government context, consult the [Kenya Labour Market Information System (KLMIS)](https://labourmarket.go.ke/), its [data-source notes](https://labourmarket.go.ke/data-sources/) and [job-vacancy intelligence](https://labourmarket.go.ke/vacancies_intelligence/). KLMIS describes its inputs as a mix of KNBS Labour Force Survey data, government administrative records, special surveys and job-board vacancy data. This project is an independent portfolio analysis, not an official KLMIS product.
 
@@ -60,7 +60,7 @@ See `sql/schema.sql`. The main table stores job advert metadata and description;
 - Keyword extraction is explainable but cannot reliably understand context, synonyms or negation.
 - Job advert counts are not equivalent to unique vacancies or total employment.
 - The current sample has no salary estimates; salary analysis should only be added when a reliable source provides comparable, disclosed salary data.
-- Next iteration: source registry, permitted API/CSV ingestion, deduplication, occupation taxonomy, skill co-occurrence and time-series comparisons.
+- Next iteration: provider changes-feed cursor checkpointing, source registry, occupation taxonomy, skill co-occurrence and time-series comparisons.
 
 ## Stack
 Python, pandas, NumPy, SQL, Streamlit, Plotly, pytest.
