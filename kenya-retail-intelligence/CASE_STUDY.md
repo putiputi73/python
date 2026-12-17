@@ -8,6 +8,12 @@ This project demonstrates how a retail transaction dataset can be transformed in
 
 **Important:** The dataset is synthetic. The project does not report actual performance by Kenyan retailers, counties or customers. Any KSh values shown are illustrative and must not be presented as observed market evidence.
 
+## Dashboard preview
+
+![Live dashboard overview](images/dashboard-overview.webp)
+
+*Captured from the deployed Streamlit app; all transaction values are synthetic and illustrative.*
+
 ## 1. Business context
 
 A retail manager may have transaction records but lack a consolidated view of performance. Typical management questions include:
