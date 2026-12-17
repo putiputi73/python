@@ -1,1 +1,5 @@
-pandas>=2.2,<3.0\nnumpy>=1.26,<3.0\nstreamlit>=1.36,<2.0\nplotly>=5.22,<7.0\npytest>=8.0,<9.0\n
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+streamlit>=1.36,<2.0
+plotly>=5.22,<7.0
+pytest>=8.0,<9.0
