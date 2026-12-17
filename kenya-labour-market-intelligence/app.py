@@ -19,8 +19,9 @@ elif DATA.exists():
     raw = pd.read_csv(DATA)
     source_label = "Bundled demonstration dataset"
 else:
-    st.warning("No dataset found. Run python generate_data.py or upload a CSV.")
-    st.stop()
+    # Generate the demo dataset automatically on first launch.
+    raw = generate()
+    source_label = "Auto-generated synthetic demonstration dataset"
 
 required = {"job_id","posted_date","job_title","sector","location","experience_level","employment_type","education","description","source","is_synthetic"}
 missing = required - set(raw.columns)
