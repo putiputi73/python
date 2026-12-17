@@ -4,6 +4,8 @@ A collection of practical Python projects focused on data extraction, engineerin
 
 ## Featured projects
 
+![Kenya Retail Intelligence dashboard preview](kenya-retail-intelligence/images/dashboard-overview.webp)
+
 ### 1. Kenya Retail Intelligence Dashboard
 
 An interactive Streamlit dashboard built around a reproducible synthetic Kenyan retail dataset. It explores revenue, gross profit, margin, category and branch performance, product rankings and payment mix.
