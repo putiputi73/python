@@ -1,61 +1,103 @@
 # Kenya Retail Intelligence Dashboard
 
-A portfolio-grade Python analytics project that simulates a multi-branch Kenyan retailer and turns transactional data into decision-ready business intelligence.
+[![Live app](https://img.shields.io/badge/Live%20dashboard-Open%20app-ff4b4b?logo=streamlit&logoColor=white)](https://python-dpvgtqjbycxyjipxcqcldu.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/App-Streamlit-ff4b4b?logo=streamlit&logoColor=white)](https://streamlit.io/)
 
-## Business questions
-- Which branches, product categories and products drive revenue and gross profit?
-- How do sales and margins change over time?
-- Which payment methods do customers use?
-- What are the top-performing counties and branches?
-- Which products may need management attention?
+An interactive business-intelligence dashboard for exploring sales, gross profit, product performance, branch performance and payment patterns in a simulated Kenyan retail business.
 
-## Stack
-Python · Pandas · NumPy · Streamlit · Plotly · Pytest
+**[Launch the live dashboard](https://python-dpvgtqjbycxyjipxcqcldu.streamlit.app/)** · **[Read the case study](CASE_STUDY.md)** · **[View source code](https://github.com/putiputi73/python/tree/main/kenya-retail-intelligence)**
+
+> **Data transparency:** This project uses reproducible synthetic data. It does not represent actual sales, customers, branches or market statistics from any Kenyan retailer. All currency values are illustrative KSh amounts.
+
+## The business problem
+
+Retail managers need a clear view of what is selling, where revenue is generated, whether sales are profitable, and how customer payment behaviour varies. Raw transaction records are not enough: they must be validated, transformed into useful metrics and presented in a form that supports decisions.
+
+This project demonstrates that end-to-end workflow using Python.
+
+## What the dashboard provides
+
+- KPI cards for revenue, gross profit, gross margin and units sold.
+- Monthly revenue and gross-profit trend analysis.
+- Revenue breakdown by product category.
+- Branch-level revenue and profit comparison.
+- Payment-method mix.
+- Top products ranked by gross profit.
+- Interactive filters for date range, branch, category and payment method.
+- CSV export of the filtered transaction data.
+- Basic data-quality checks for missing values, duplicate transaction IDs and date coverage.
+
+## Technical approach
+
+| Layer | Implementation |
+|---|---|
+| Data generation | NumPy with a fixed random seed |
+| Data transformation | Pandas |
+| Metrics | Revenue, cost of goods sold, gross profit and gross margin |
+| Visualisation | Plotly |
+| User interface | Streamlit |
+| Automated checks | Pytest |
+| Deployment | Streamlit Community Cloud |
+| Version control | Git and GitHub |
 
 ## Run locally
+
+Python 3.11 or newer is recommended.
+
 ```bash
+git clone https://github.com/putiputi73/python.git
+cd python/kenya-retail-intelligence
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS/Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
 python generate_data.py
 streamlit run app.py
 ```
 
-The generator creates a reproducible synthetic dataset in `data/retail_transactions.csv`. No real customer or business data is used.
+The app can also generate the sample data in memory when the CSV file is absent.
 
 ## Project structure
-```
+
+```text
 kenya-retail-intelligence/
 ├── app.py
 ├── generate_data.py
 ├── requirements.txt
-├── data/                 # generated locally
+├── CASE_STUDY.md
 └── tests/
     └── test_metrics.py
 ```
 
-## Key metrics
+## Key metric definitions
+
 - **Revenue:** sum of selling price multiplied by units sold.
-- **Cost of goods sold:** sum of unit cost multiplied by units sold.
-- **Gross profit:** revenue less cost of goods sold.
+- **Cost of goods sold (COGS):** sum of unit cost multiplied by units sold.
+- **Gross profit:** revenue less COGS.
 - **Gross margin:** gross profit divided by revenue.
 
-## Data model
-Each row represents a product line in a retail transaction. Fields include transaction date, transaction ID, branch, county, product category, product, units sold, unit selling price, unit cost, payment method and customer segment.
+These are gross-profit measures; they do not include rent, salaries, tax, financing costs or other operating expenses.
 
-## Deploy the dashboard
+## Quality and reproducibility
 
-1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
-2. Select **Create app** and choose this repository.
-3. Set branch to `main` and app file path to `kenya-retail-intelligence/app.py`.
-4. Deploy. Streamlit installs dependencies from this project's `requirements.txt`.
+The generator uses a fixed seed so the same parameters reproduce the same dataset. The test suite checks core metrics, schema expectations, unique transaction identifiers and invalid row-count handling.
 
-The dashboard generates sample data automatically if the CSV file is absent. All data is synthetic.
+Run tests from this directory:
 
-## Continuous integration
+```bash
+pytest -q
+```
 
-GitHub Actions runs the automated test suite for relevant pushes and pull requests. Check the repository's **Actions** tab for the run status.
+GitHub Actions is configured to run the tests on relevant pushes and pull requests. Check the repository's Actions tab for the latest execution status.
 
-## Notes
-This is a synthetic-data demonstration project designed to showcase data generation, data validation, transformation, KPI engineering, exploratory analysis and dashboard development. Findings should not be interpreted as actual Kenyan retail market statistics.
+## Limitations and next steps
+
+This is a portfolio demonstration, not a production retail system. The generated dataset does not include returns, discounts, inventory movements, supplier lead times, taxes or operating expenses. A real deployment would require permissioned business data, role-based access, stronger data governance, monitoring and reconciliation against source systems.
+
+Potential extensions include inventory stock-out analysis, customer cohort analysis, demand forecasting and branch-level profitability after operating costs.
