@@ -15,7 +15,7 @@ An interactive Streamlit dashboard built around a reproducible synthetic Kenyan 
 - [Business case study](kenya-retail-intelligence/CASE_STUDY.md)
 - [Application source](kenya-retail-intelligence/app.py)
 
-### 2. Enterprise Web Data Pipeline
+### 2. Kenya Labour Market Intelligence\n\nAn interactive Python, SQL and NLP dashboard exploring job-advert patterns, sector demand, geographic distribution, experience levels and requested skills. Includes CSV ingestion, validation, keyword-based skill extraction and a synthetic demo dataset.\n\n- [Project documentation](kenya-labour-market-intelligence/README.md)\n- [Dashboard source](kenya-labour-market-intelligence/app.py)\n\n### 3. Enterprise Web Data Pipeline
 
 A Python ETL project demonstrating respectful web extraction from a practice website, parsing, validation, CSV and SQLite storage, optional PostgreSQL loading, a Streamlit dashboard, Docker packaging and automated tests.
 
