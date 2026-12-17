@@ -1,0 +1,82 @@
+from pathlib import Path
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+from analytics import add_skill_columns, skill_frequency
+
+st.set_page_config(page_title="Kenya Labour Market Intelligence", page_icon="🇰🇪", layout="wide")
+st.title("🇰🇪 Kenya Labour Market Intelligence")
+st.caption("Job-market analytics | Sector demand | Skills intelligence")
+
+DATA = Path(__file__).parent / "data" / "job_postings.csv"
+st.sidebar.header("Data source")
+uploaded = st.sidebar.file_uploader("Upload job adverts CSV", type="csv")
+if uploaded:
+    raw = pd.read_csv(uploaded)
+    source_label = "Uploaded dataset"
+elif DATA.exists():
+    raw = pd.read_csv(DATA)
+    source_label = "Bundled demonstration dataset"
+else:
+    st.warning("No dataset found. Run python generate_data.py or upload a CSV.")
+    st.stop()
+
+required = {"job_id","posted_date","job_title","sector","location","experience_level","employment_type","education","description","source","is_synthetic"}
+missing = required - set(raw.columns)
+if missing:
+    st.error(f"Missing required columns: {', '.join(sorted(missing))}")
+    st.stop()
+raw["posted_date"] = pd.to_datetime(raw["posted_date"], errors="coerce")
+raw = raw.dropna(subset=["posted_date"])
+df = add_skill_columns(raw)
+
+st.sidebar.caption(f"Loaded: {source_label}")
+sectors = st.sidebar.multiselect("Sector", sorted(df.sector.unique()), default=sorted(df.sector.unique()))
+locations = st.sidebar.multiselect("Location", sorted(df.location.unique()), default=sorted(df.location.unique()))
+levels = st.sidebar.multiselect("Experience level", sorted(df.experience_level.unique()), default=sorted(df.experience_level.unique()))
+date_min, date_max = df.posted_date.min().date(), df.posted_date.max().date()
+date_range = st.sidebar.date_input("Posting period", (date_min, date_max), min_value=date_min, max_value=date_max)
+if isinstance(date_range, tuple) and len(date_range) == 2:
+    start, end = pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1])
+else:
+    start, end = pd.Timestamp(date_min), pd.Timestamp(date_max)
+f = df[df.sector.isin(sectors) & df.location.isin(locations) & df.experience_level.isin(levels) & df.posted_date.between(start, end)]
+
+total = len(f)
+c1,c2,c3,c4 = st.columns(4)
+c1.metric("Job adverts", f"{total:,}")
+c2.metric("Sectors", f"{f.sector.nunique():,}")
+c3.metric("Locations", f"{f.location.nunique():,}")
+c4.metric("Avg. skills per advert", f"{f.skill_count.mean():.1f}" if total else "0")
+if f["is_synthetic"].astype(str).str.lower().isin(["true","1"]).all():
+    st.info("Demonstration only: all records in this view are synthetic and are not actual Kenyan vacancies.")
+elif f["is_synthetic"].astype(str).str.lower().isin(["true","1"]).any():
+    st.warning("This filtered dataset mixes synthetic and non-synthetic records. Interpret results carefully.")
+
+left,right = st.columns(2)
+with left:
+    st.subheader("Job demand by sector")
+    sector_counts = f.groupby("sector").size().reset_index(name="job_adverts").sort_values("job_adverts", ascending=False)
+    st.plotly_chart(px.bar(sector_counts, x="sector", y="job_adverts", color="sector"), use_container_width=True)
+with right:
+    st.subheader("Demand by location")
+    loc_counts = f.groupby("location").size().reset_index(name="job_adverts").sort_values("job_adverts", ascending=False)
+    st.plotly_chart(px.bar(loc_counts, x="location", y="job_adverts", color="location"), use_container_width=True)
+
+left,right = st.columns(2)
+with left:
+    st.subheader("Most requested skills")
+    skills = f[["job_id","skills"]].explode("skills").dropna().groupby("skills").job_id.nunique().reset_index(name="job_adverts").sort_values("job_adverts", ascending=False).head(15)
+    st.plotly_chart(px.bar(skills.sort_values("job_adverts"), x="job_adverts", y="skills", orientation="h"), use_container_width=True)
+with right:
+    st.subheader("Experience level")
+    exp = f.groupby("experience_level").size().reset_index(name="job_adverts")
+    st.plotly_chart(px.pie(exp, names="experience_level", values="job_adverts", hole=.45), use_container_width=True)
+
+st.subheader("Posting trend")
+trend = f.set_index("posted_date").resample("MS").size().reset_index(name="job_adverts")
+st.plotly_chart(px.line(trend, x="posted_date", y="job_adverts", markers=True), use_container_width=True)
+st.subheader("Job advert explorer")
+st.dataframe(f[["posted_date","job_title","sector","location","experience_level","employment_type","education","skills","source"]].sort_values("posted_date", ascending=False), use_container_width=True, hide_index=True)
+st.download_button("Download filtered job adverts (CSV)", f.to_csv(index=False).encode("utf-8"), "filtered_kenya_job_adverts.csv", "text/csv")
+st.caption("Skill extraction uses transparent keyword patterns, not a trained NLP model. Job-posting counts measure adverts in the selected dataset, not the entire Kenyan labour market.")
