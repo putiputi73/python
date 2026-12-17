@@ -82,6 +82,12 @@ st.subheader("Posting trend")
 trend = f.set_index("posted_date").resample("MS").size().reset_index(name="job_adverts")
 st.plotly_chart(px.line(trend, x="posted_date", y="job_adverts", markers=True), use_container_width=True)
 st.subheader("Job advert explorer")
-st.dataframe(f[["posted_date","job_title","sector","location","experience_level","employment_type","education","skills","source"]].sort_values("posted_date", ascending=False), use_container_width=True, hide_index=True)
+display_cols = ["posted_date", "job_title", "employer", "sector", "location", "experience_level", "employment_type", "education", "skills", "source"]
+display_cols = [col for col in display_cols if col in f.columns]
+st.dataframe(f[display_cols].sort_values("posted_date", ascending=False), use_container_width=True, hide_index=True)
+if "attribution_required" in f.columns and f["attribution_required"].astype(str).str.lower().isin(["true", "1"]).any():
+    st.warning("Some records require source attribution. Review attribution_text and attribution_link before redistributing or presenting individual records.")
+if "source_url" in f.columns:
+    st.caption("Source URLs are retained in the downloaded CSV for traceability.")
 st.download_button("Download filtered job adverts (CSV)", f.to_csv(index=False).encode("utf-8"), "filtered_kenya_job_adverts.csv", "text/csv")
 st.caption("Skill extraction uses transparent keyword patterns, not a trained NLP model. Job-posting counts measure adverts in the selected dataset, not the entire Kenyan labour market.")
