@@ -15,6 +15,26 @@ Jobseekers, recruiters and workforce planners need structured evidence about wha
 - SQL schema for a relational job-postings and extracted-skills store.
 - Automated tests for data quality and core analytics.
 
+## Ingest current Kenya job adverts (API)
+
+The project includes an optional API ingestion script for current Kenya job adverts from [Headcount Labs](https://headcountlabs.com/countries/kenya/). The provider documents a bearer-token Jobs API, cursor pagination and a monthly free record allowance. Review the provider's current [API documentation](https://headcountlabs.com/docs/code-samples/) and [terms/licence](https://headcountlabs.com/docs/) before use; availability, pricing and permitted redistribution can change.
+
+1. Create an API key with the provider.
+2. Set it as an environment variable (do not commit the key):
+   - PowerShell: `$env:HEADCOUNTLABS_API_KEY="your_key"`
+   - macOS/Linux: `export HEADCOUNTLABS_API_KEY="your_key"`
+3. Install dependencies, then run a small first pull:
+   ```bash
+   python fetch_jobs.py --max-pages 2 --page-size 100
+   ```
+4. The script writes current Kenya records to `data/job_postings.csv`. Restart Streamlit; the dashboard will load the saved real dataset instead of generating demo data.
+
+The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
+
+## Official Kenya context
+
+For national labour-market indicators and government context, consult the [Kenya Labour Market Information System (KLMIS)](https://labourmarket.go.ke/), its [data-source notes](https://labourmarket.go.ke/data-sources/) and [job-vacancy intelligence](https://labourmarket.go.ke/vacancies_intelligence/). KLMIS describes its inputs as a mix of KNBS Labour Force Survey data, government administrative records, special surveys and job-board vacancy data. This project is an independent portfolio analysis, not an official KLMIS product.
+
 ## Run locally
 ```bash
 cd kenya-labour-market-intelligence
