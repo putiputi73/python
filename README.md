@@ -17,7 +17,7 @@ An interactive Streamlit dashboard built around a reproducible synthetic Kenyan 
 
 A Python ETL project demonstrating respectful web extraction from a practice website, parsing, validation, CSV and SQLite storage, optional PostgreSQL loading, a Streamlit dashboard, Docker packaging and automated tests.
 
-- [Explore the pipeline source and documentation](.)
+- [Read the pipeline documentation](ENTERPRISE_WEB_DATA_PIPELINE.md)
 
 ## Technical toolkit
 
