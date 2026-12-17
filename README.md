@@ -1,130 +1,34 @@
-# Enterprise Web Data Pipeline
+# Python Data Engineering & Analytics Portfolio
 
-A portfolio-grade Python ETL project demonstrating respectful web extraction, resilient HTTP requests, data normalization, validation, persistent storage, and analytics.
+A collection of practical Python projects focused on data extraction, engineering, analytics and decision-support applications.
 
-**Demo source:** [Books to Scrape](https://books.toscrape.com/), a website purpose-built for scraping practice. Only use crawlers on sources where you have permission and have reviewed the terms and robots policy.
+## Featured projects
 
-## Capabilities
+### 1. Kenya Retail Intelligence Dashboard
 
-- Paginated catalogue crawling with configurable request pacing.
-- Bounded retries for transient HTTP failures and network errors.
-- Extraction of title, price, availability, rating, product URL, and source page.
-- CSV and SQLite storage with idempotent upserts.
-- Optional PostgreSQL warehouse sink using DATABASE_URL.
-- Streamlit dashboard with summary metrics, charts, title search, and CSV export.
-- Unit tests for parsing and database persistence.
-- Docker packaging and GitHub Actions CI.
+An interactive Streamlit dashboard built around a reproducible synthetic Kenyan retail dataset. It explores revenue, gross profit, margin, category and branch performance, product rankings and payment mix.
 
-## Architecture
+- **[Open the live dashboard](https://python-dpvgtqjbycxyjipxcqcldu.streamlit.app/)**
+- [Project documentation and setup](kenya-retail-intelligence/README.md)
+- [Business case study](kenya-retail-intelligence/CASE_STUDY.md)
+- [Application source](kenya-retail-intelligence/app.py)
 
-```text
-Demo website -> HTTP fetcher -> HTML parser -> normalized records
-                                                |-> CSV
-                                                |-> SQLite -> Streamlit dashboard
-                                                |-> PostgreSQL (optional)
-```
+### 2. Enterprise Web Data Pipeline
 
-## Local setup
+A Python ETL project demonstrating respectful web extraction from a practice website, parsing, validation, CSV and SQLite storage, optional PostgreSQL loading, a Streamlit dashboard, Docker packaging and automated tests.
 
-Python 3.10+ is required.
+- [Explore the pipeline source and documentation](.)
 
-```bash
-python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+## Technical toolkit
 
-Run a small, controlled extraction:
+- **Programming:** Python, SQL, R
+- **Data analysis:** Pandas, NumPy, Excel, STATA, SPSS
+- **Data engineering:** ETL, web extraction, data validation, SQLite, PostgreSQL
+- **Visualisation:** Streamlit, Plotly, Power BI
+- **Engineering practices:** Git, GitHub Actions, Pytest, Docker
 
-```bash
-python -m src.pipeline --max-pages 3
-```
+## About this portfolio
 
-Run the complete demo catalogue (50 pages; keep the default request delay):
+The projects are designed to demonstrate practical data workflows from raw or generated records through transformation, quality checks, analysis and communication. Synthetic datasets are clearly labelled and are not presented as real-world findings.
 
-```bash
-python -m src.pipeline
-```
-
-Choose output paths:
-
-```bash
-python -m src.pipeline --max-pages 5 --csv data/books.csv --db data/books.sqlite
-```
-
-## Optional PostgreSQL
-
-Set a PostgreSQL connection string in your environment. Never commit credentials.
-
-```bash
-# macOS/Linux
-export DATABASE_URL='postgresql://user:password@localhost:5432/books'
-
-# Windows PowerShell
-$env:DATABASE_URL='postgresql://user:password@localhost:5432/books'
-
-python -m src.pipeline --max-pages 3
-```
-
-The pipeline creates the books table if needed and upserts on product_url.
-
-## Analytics dashboard
-
-After extracting data, launch the dashboard:
-
-```bash
-streamlit run dashboard.py
-```
-
-The dashboard reads data/books.sqlite and shows record counts, average price, average rating, price distribution, availability, searchable records, and filtered CSV export.
-
-## Docker
-
-Run the extraction container:
-
-```bash
-docker compose run --rm scraper
-```
-
-Start the dashboard container:
-
-```bash
-docker compose up -d dashboard
-```
-
-Open http://localhost:8501. The Compose file mounts ./data so local database and CSV outputs persist.
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-GitHub Actions runs this test suite on pushes and pull requests targeting main.
-
-## Data dictionary
-
-| Field | Type | Meaning |
-|---|---|---|
-| title | text | Product title |
-| price | decimal | Listed price in GBP |
-| availability | text | Source availability label |
-| rating | integer | Star rating, 1–5 |
-| product_url | URL | Unique product identifier |
-| source_page | integer | Catalogue page number |
-| extracted_at | timestamp | Latest successful database upsert |
-
-## Engineering decisions
-
-- **Polite crawling:** sequential requests, configurable delay (minimum one second), identifiable user-agent.
-- **Resilience:** bounded retry policy for transient responses.
-- **Data integrity:** required-field checks and rating constraints.
-- **Idempotency:** product URL is the primary key in both database sinks.
-- **Separation of concerns:** extraction, parsing, persistence, and presentation are separated.
-- **Credential hygiene:** PostgreSQL credentials are read from environment variables.
-
-## Scope and production considerations
-
-This is a portfolio demonstration against a practice website, not a turnkey commercial scraping service. Before using it for a client workload, add source-specific integration tests, monitoring and alerting, a documented retention policy, database migrations, and deployment-specific secret management. Respect site terms, robots.txt, copyright, rate limits, and applicable laws.
+For collaboration on data analytics, Python automation, research data processing or ETL workflows, connect through [GitHub](https://github.com/putiputi73).
