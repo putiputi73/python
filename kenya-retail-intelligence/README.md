@@ -10,6 +10,12 @@ An interactive business-intelligence dashboard for exploring sales, gross profit
 
 > **Data transparency:** This project uses reproducible synthetic data. It does not represent actual sales, customers, branches or market statistics from any Kenyan retailer. All currency values are illustrative KSh amounts.
 
+## Dashboard preview
+
+![Kenya Retail Intelligence live dashboard](images/dashboard-overview.webp)
+
+*Screenshot captured from the deployed Streamlit application. Values shown are generated sample data, not actual retailer results.*
+
 ## The business problem
 
 Retail managers need a clear view of what is selling, where revenue is generated, whether sales are profitable, and how customer payment behaviour varies. Raw transaction records are not enough: they must be validated, transformed into useful metrics and presented in a form that supports decisions.
