@@ -44,5 +44,18 @@ kenya-retail-intelligence/
 ## Data model
 Each row represents a product line in a retail transaction. Fields include transaction date, transaction ID, branch, county, product category, product, units sold, unit selling price, unit cost, payment method and customer segment.
 
+## Deploy the dashboard
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
+2. Select **Create app** and choose this repository.
+3. Set branch to `main` and app file path to `kenya-retail-intelligence/app.py`.
+4. Deploy. Streamlit installs dependencies from this project's `requirements.txt`.
+
+The dashboard generates sample data automatically if the CSV file is absent. All data is synthetic.
+
+## Continuous integration
+
+GitHub Actions runs the automated test suite for relevant pushes and pull requests. Check the repository's **Actions** tab for the run status.
+
 ## Notes
 This is a synthetic-data demonstration project designed to showcase data generation, data validation, transformation, KPI engineering, exploratory analysis and dashboard development. Findings should not be interpreted as actual Kenyan retail market statistics.
