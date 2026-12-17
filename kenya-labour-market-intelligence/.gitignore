@@ -1,0 +1,11 @@
+# Local datasets and credentials
+.env
+.env.*
+!.env.example
+data/*.csv
+data/*.sqlite3
+data/*.db
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
