@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from analytics import add_skill_columns, skill_frequency
+from analytics import add_skill_columns, skill_frequency\nfrom generate_data import generate
 
 st.set_page_config(page_title="Kenya Labour Market Intelligence", page_icon="🇰🇪", layout="wide")
 st.title("🇰🇪 Kenya Labour Market Intelligence")
