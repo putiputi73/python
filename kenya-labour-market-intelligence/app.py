@@ -36,6 +36,10 @@ raw = raw.dropna(subset=["posted_date"])
 df = add_skill_columns(raw)
 
 st.sidebar.caption(f"Loaded: {source_label}")
+if "is_active" in df.columns:
+    include_closed = st.sidebar.checkbox("Include expired adverts", value=False)
+    if not include_closed:
+        df = df[df["is_active"].astype(str).str.lower().isin(["true", "1"])]
 sectors = st.sidebar.multiselect("Sector", sorted(df.sector.unique()), default=sorted(df.sector.unique()))
 locations = st.sidebar.multiselect("Location", sorted(df.location.unique()), default=sorted(df.location.unique()))
 levels = st.sidebar.multiselect("Experience level", sorted(df.experience_level.unique()), default=sorted(df.experience_level.unique()))
@@ -53,6 +57,9 @@ c1.metric("Job adverts", f"{total:,}")
 c2.metric("Sectors", f"{f.sector.nunique():,}")
 c3.metric("Locations", f"{f.location.nunique():,}")
 c4.metric("Avg. skills per advert", f"{f.skill_count.mean():.1f}" if total else "0")
+if "is_active" in raw.columns:
+    closed_count = raw["is_active"].astype(str).str.lower().isin(["false", "0"]).sum()
+    st.caption(f"Historical expired adverts retained in database: {closed_count:,}")
 if f["is_synthetic"].astype(str).str.lower().isin(["true","1"]).all():
     st.info("Demonstration only: all records in this view are synthetic and are not actual Kenyan vacancies.")
 elif f["is_synthetic"].astype(str).str.lower().isin(["true","1"]).any():
