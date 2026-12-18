@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import argparse
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fetch_jobs import fetch_jobs, OUT
-from storage import DEFAULT_DB, load_jobs, upsert_jobs
+from storage import DEFAULT_DB, get_metadata, load_jobs, set_metadata, upsert_jobs
 
 
 def main() -> None:
@@ -20,6 +21,11 @@ def main() -> None:
     api_key = os.getenv("HEADCOUNTLABS_API_KEY")
     if not api_key:
         raise SystemExit("Missing HEADCOUNTLABS_API_KEY. Set it in your protected terminal; never commit it.")
+
+    if not get_metadata("jobs_changes_since", args.db):
+        watermark = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        set_metadata("jobs_changes_since", watermark, args.db)
+        print(f"Saved initial changes-feed watermark: {watermark}")
 
     fresh = fetch_jobs(api_key, max_pages=args.max_pages, page_size=args.page_size)
     if fresh.empty:
