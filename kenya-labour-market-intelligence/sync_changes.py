@@ -13,8 +13,8 @@ from storage import DEFAULT_DB, apply_change_page, get_metadata, load_jobs
 def main() -> None:
     parser = argparse.ArgumentParser(description="Incrementally sync Kenya job changes.")
     parser.add_argument("--since", help="RFC3339 timestamp for the first run only, e.g. 2026-12-18T00:00:00Z.")
-    parser.add_argument("--max-pages", type=int, default=5, help="Maximum pages per run (1-100).")
-    parser.add_argument("--limit", type=int, default=500, help="Events per page (1-1000).")
+    parser.add_argument("--max-pages", type=int, default=1, help="Maximum pages per run (1-100).")
+    parser.add_argument("--limit", type=int, default=100, help="Events per page (1-1000).")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--output", type=Path, default=OUT)
     args = parser.parse_args()
