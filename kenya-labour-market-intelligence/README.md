@@ -31,15 +31,15 @@ The project includes an optional API ingestion script for current Kenya job adve
 
 The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
 
-## Repeatable local sync\n\nUse the SQLite database as the durable local store and the CSV as the dashboard interchange file. The database and downloaded data are excluded from Git by `.gitignore`. To inspect the stored snapshot or sync log, import `load_jobs` and `sync_history` from `storage.py`. The current sync command performs a bounded current-jobs refresh; the provider also documents a dedicated changes feed for a later incremental-sync enhancement.\n\n## Incremental updates and expired adverts
+## Repeatable local sync\n\nUse the SQLite database as the durable local store and the CSV as the dashboard interchange file. The database and downloaded data are excluded from Git by `.gitignore`. To inspect the stored snapshot or sync log, import `load_jobs` and `sync_history` from `storage.py`. The current sync command performs a bounded current-jobs refresh; the separate changes-feed command supports incremental updates.\n\n## Incremental updates and expired adverts
 
-After the initial load, start the changes feed from the timestamp captured immediately before that first load. Example:
+After the initial load, start the changes feed using the watermark automatically captured by `sync_jobs.py` immediately before the first backfill. Example:
 
 ```bash
-python sync_changes.py --since 2026-12-18T00:00:00Z --max-pages 5 --limit 500
+python sync_changes.py --max-pages 1 --limit 100
 ```
 
-Use the actual RFC3339 timestamp you recorded before your initial backfill, not the example timestamp. The first run stores the provider's opaque resume cursor in SQLite; subsequent runs resume automatically without `--since`. Each page's events and cursor checkpoint are committed together. Event IDs are deduplicated, created/updated jobs are upserted, and expired jobs are retained with `is_active=False`. The dashboard hides expired records by default and lets you include them for historical analysis. Do not run a changes feed until you have completed the initial job load and chosen the correct start timestamp.
+The first `sync_jobs.py` run records `jobs_changes_since` in SQLite before loading the initial snapshot. The first changes-feed run uses that saved watermark; subsequent runs resume from the provider's opaque cursor automatically. Each page's events and cursor checkpoint are committed together. Event IDs are deduplicated, created/updated jobs are upserted, and expired jobs are retained with `is_active=False`. The dashboard hides expired records by default and lets you include them for historical analysis. Run the changes feed only after the initial backfill has completed.
 
 ## Official Kenya context
 
