@@ -15,7 +15,7 @@ def test_change_events_are_idempotent_and_expiry_is_retained(tmp_path):
             "title": {"state": "known", "value": "Data Analyst"},
             "employer_name": {"state": "known", "value": "Example"},
             "description": {"state": "known", "value": "Python and SQL"},
-            "locations": [{"state": "known", "value": {"city": "Nairobi"}}],
+            "locations": [{"state": "known", "value": {"city": "Nairobi", "country": "KE"}}],
             "postings": [],
         },
     }
