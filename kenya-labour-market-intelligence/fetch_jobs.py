@@ -45,6 +45,19 @@ def classify_sector(title: str, description: str) -> str:
     return "Other / Unclassified"
 
 
+def is_kenya_job(job: dict) -> bool:
+    """The changes feed is global; only persist records explicitly located in Kenya."""
+    for entry in job.get("locations") or []:
+        location = value_of(entry, {})
+        if not isinstance(location, dict):
+            continue
+        country = str(location.get("country") or location.get("country_code") or "").strip().upper()
+        if country in {"KE", "KENYA"}:
+            return True
+    country = str(job.get("country") or job.get("country_code") or "").strip().upper()
+    return country in {"KE", "KENYA"}
+
+
 def normalise_job(job: dict) -> dict:
     title = str(value_of(job.get("title"), "Not specified"))
     description = str(value_of(job.get("description"), ""))
