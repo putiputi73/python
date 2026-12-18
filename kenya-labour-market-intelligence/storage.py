@@ -56,6 +56,11 @@ def upsert_jobs(frame: pd.DataFrame, db_path: str | Path = DEFAULT_DB) -> dict[s
     return {"fetched": len(frame), "inserted": inserted, "updated": updated}
 
 
+def set_metadata(key: str, value: str, db_path: str | Path = DEFAULT_DB) -> None:
+    with connect(db_path) as conn:
+        conn.execute("INSERT INTO metadata(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+
+
 def get_metadata(key: str, db_path: str | Path = DEFAULT_DB) -> str | None:
     with connect(db_path) as conn:
         row = conn.execute("SELECT value FROM metadata WHERE key=?", (key,)).fetchone()
