@@ -25,8 +25,9 @@ def main() -> None:
     if not api_key:
         raise SystemExit("Missing HEADCOUNTLABS_API_KEY. Set it in your protected terminal.")
     cursor = get_metadata("jobs_changes_cursor", args.db)
-    if not cursor and not args.since:
-        raise SystemExit("First run needs --since. Later runs resume automatically from the saved cursor.")
+    since = args.since or get_metadata("jobs_changes_since", args.db)
+    if not cursor and not since:
+        raise SystemExit("Run sync_jobs.py for the initial backfill first; it records the correct changes-feed watermark.")
 
     total = {"events": 0, "inserted": 0, "updated": 0, "expired": 0, "skipped": 0}
     for page_no in range(args.max_pages):
@@ -34,7 +35,7 @@ def main() -> None:
         if cursor:
             params["after"] = cursor
         else:
-            params["since"] = args.since
+            params["since"] = since
         page = api_get("/v1/jobs/changes?" + urlencode(params), api_key)
         events = page.get("data", [])
         next_cursor = page.get("resume_cursor")
