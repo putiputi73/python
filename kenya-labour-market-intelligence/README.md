@@ -36,8 +36,10 @@ The default is deliberately limited to 2 pages (up to 200 records). Increase it 
 After the initial load, start the changes feed using the watermark automatically captured by `sync_jobs.py` immediately before the first backfill. Example:
 
 ```bash
-python sync_changes.py --max-pages 1 --limit 100
+python sync_changes.py
 ```
+
+**Important usage/cost note:** the provider's changes endpoint is a global feed and its documented filters do not include country. Each event returned counts toward API usage, even though this project only stores events explicitly identified as Kenya jobs. Start with the conservative one-page default, review your provider usage, and do not schedule frequent polling until you have confirmed the allowance and cost. See the [changes endpoint documentation](https://headcountlabs.com/docs/jobs/) and [ingestion strategy](https://headcountlabs.com/docs/ingestion-strategy/).
 
 The first `sync_jobs.py` run records `jobs_changes_since` in SQLite before loading the initial snapshot. The first changes-feed run uses that saved watermark; subsequent runs resume from the provider's opaque cursor automatically. Each page's events and cursor checkpoint are committed together. Event IDs are deduplicated, created/updated jobs are upserted, and expired jobs are retained with `is_active=False`. The dashboard hides expired records by default and lets you include them for historical analysis. Run the changes feed only after the initial backfill has completed.
 
