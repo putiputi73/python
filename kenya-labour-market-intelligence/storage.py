@@ -70,7 +70,7 @@ def get_metadata(key: str, db_path: str | Path = DEFAULT_DB) -> str | None:
 def apply_change_page(events: list[dict], resume_cursor: str | None,
                       db_path: str | Path = DEFAULT_DB) -> dict[str, int]:
     """Apply one feed page and checkpoint its cursor in the same transaction."""
-    from fetch_jobs import normalise_job
+    from fetch_jobs import is_kenya_job, normalise_job
 
     now = _now()
     inserted = updated = expired = skipped = 0
@@ -83,17 +83,28 @@ def apply_change_page(events: list[dict], resume_cursor: str | None,
             kind = event.get("type")
             job_id = str(event.get("job_id", "")).strip()
             if kind in {"created", "updated"} and isinstance(event.get("job"), dict):
-                row = normalise_job(event["job"])
-                row["is_active"] = True
-                payload = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
-                old = conn.execute("SELECT payload FROM jobs WHERE job_id=?", (row["job_id"],)).fetchone()
-                if old is None:
-                    conn.execute("INSERT INTO jobs VALUES(?,?,?,?)", (row["job_id"], payload, now, now))
-                    inserted += 1
-                elif old[0] != payload:
+                job = event["job"]
+                row_job_id = str(job.get("job_id") or job_id)
+                old = conn.execute("SELECT payload FROM jobs WHERE job_id=?", (row_job_id,)).fetchone()
+                if is_kenya_job(job):
+                    row = normalise_job(job)
+                    row["is_active"] = True
+                    payload = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
+                    if old is None:
+                        conn.execute("INSERT INTO jobs VALUES(?,?,?,?)", (row["job_id"], payload, now, now))
+                        inserted += 1
+                    elif old[0] != payload:
+                        conn.execute("UPDATE jobs SET payload=?,last_synced_at=? WHERE job_id=?",
+                                     (payload, now, row["job_id"]))
+                        updated += 1
+                elif old is not None:
+                    row = json.loads(old[0])
+                    row["is_active"] = False
+                    row["out_of_scope"] = True
+                    row["closed_at"] = event.get("occurred_at", now)
                     conn.execute("UPDATE jobs SET payload=?,last_synced_at=? WHERE job_id=?",
-                                 (payload, now, row["job_id"]))
-                    updated += 1
+                                 (json.dumps(row, ensure_ascii=False, sort_keys=True), now, row_job_id))
+                    expired += 1
             elif kind == "expired" and job_id:
                 old = conn.execute("SELECT payload FROM jobs WHERE job_id=?", (job_id,)).fetchone()
                 if old:
