@@ -10,7 +10,7 @@ Jobseekers, recruiters and workforce planners need structured evidence about wha
 - CSV upload for a real, properly sourced dataset.
 - Data validation and transparent keyword-based skill extraction.
 - Sector, location, experience and posting-date filters.
-- Skill frequency, job-demand and posting-trend visualisations.
+- Skill frequency with advert share, role-family classification, skill co-occurrence and monthly skill-demand trends.
 - Downloadable filtered data.
 - SQL schema for a relational job-postings and extracted-skills store.
 - Automated tests for data quality, analytics and SQLite persistence.
@@ -69,10 +69,10 @@ To analyse real adverts, upload a CSV matching the schema. Collect only publicly
 See `sql/schema.sql`. The main table stores job advert metadata and description; `job_skills` stores one extracted skill per advert.
 
 ## Limitations and next steps
-- Keyword extraction is explainable but cannot reliably understand context, synonyms or negation.
+- Keyword extraction and role-family rules are explainable baselines; they cannot reliably understand context, synonyms or negation.
 - Job advert counts are not equivalent to unique vacancies or total employment.
 - The current sample has no salary estimates; salary analysis should only be added when a reliable source provides comparable, disclosed salary data.
-- Next iteration: source registry, occupation taxonomy, skill co-occurrence and time-series comparisons.
+- Next iteration: calibrated NLP extraction, source registry, richer occupation taxonomy and skill-demand comparisons across trusted data sources.
 
 ## Stack
 Python, pandas, NumPy, SQL, Streamlit, Plotly, pytest.
