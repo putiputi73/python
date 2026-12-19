@@ -31,7 +31,11 @@ The project includes an optional API ingestion script for current Kenya job adve
 
 The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
 
-## Repeatable local sync\n\nUse the SQLite database as the durable local store and the CSV as the dashboard interchange file. The database and downloaded data are excluded from Git by `.gitignore`. To inspect the stored snapshot or sync log, import `load_jobs` and `sync_history` from `storage.py`. The current sync command performs a bounded current-jobs refresh; the separate changes-feed command supports incremental updates.\n\n## Incremental updates and expired adverts
+## Repeatable local sync
+
+Use the SQLite database as the durable local store and the CSV as the dashboard interchange file. The database and downloaded data are excluded from Git by `.gitignore`. To inspect the stored snapshot or sync log, import `load_jobs` and `sync_history` from `storage.py`. The current sync command performs a bounded current-jobs refresh; the separate changes-feed command supports incremental updates.
+
+## Incremental updates and expired adverts
 
 After the initial load, start the changes feed using the watermark automatically captured by `sync_jobs.py` immediately before the first backfill. Example:
 
