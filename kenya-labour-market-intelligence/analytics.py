@@ -35,7 +35,7 @@ SKILL_PATTERNS = {
 ROLE_FAMILIES = {
     "Data & Analytics": r"data analyst|data scientist|business intelligence|\bbi analyst\b",
     "Software & IT": r"software|developer|programmer|it support|systems administrator",
-    "Finance & Accounting": r"accountant|accounting|finance officer|auditor|bookkeeper",
+    "Finance & Accounting": r"accountant|accounting|accounts assistant|finance officer|auditor|bookkeeper",
     "Research & M&E": r"research|monitoring and evaluation|\bmeal\b|m&e officer",
     "Operations & Supply Chain": r"procurement|logistics|supply chain|operations",
     "Sales & Marketing": r"sales|marketing|business development",
