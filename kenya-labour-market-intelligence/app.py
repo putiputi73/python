@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from analytics import add_skill_columns, skill_frequency
+from analytics import add_skill_columns, monthly_skill_demand, role_family_frequency, skill_cooccurrence, skill_frequency
 from generate_data import generate
 
 st.set_page_config(page_title="Kenya Labour Market Intelligence", page_icon="🇰🇪", layout="wide")
@@ -84,6 +84,31 @@ with right:
     st.subheader("Experience level")
     exp = f.groupby("experience_level").size().reset_index(name="job_adverts")
     st.plotly_chart(px.pie(exp, names="experience_level", values="job_adverts", hole=.45), use_container_width=True)
+
+left, right = st.columns(2)
+with left:
+    st.subheader("Occupation families")
+    role_counts = role_family_frequency(f)
+    st.plotly_chart(px.bar(role_counts, x="job_postings", y="role_family", orientation="h"), use_container_width=True)
+with right:
+    st.subheader("Skills most often requested together")
+    pairs = skill_cooccurrence(f, min_pair_count=1).head(12)
+    if pairs.empty:
+        st.info("Not enough skill combinations in this filtered dataset yet.")
+    else:
+        pairs["pair"] = pairs["skill_a"] + " + " + pairs["skill_b"]
+        st.plotly_chart(px.bar(pairs.sort_values("job_postings"), x="job_postings", y="pair", orientation="h"), use_container_width=True)
+
+st.subheader("Monthly skill demand")
+monthly = monthly_skill_demand(f)
+if not monthly.empty:
+    chosen_skills = st.multiselect("Compare skills", sorted(monthly.skill.unique()),
+                                   default=monthly.groupby("skill").job_postings.sum().nlargest(5).index.tolist())
+    monthly_view = monthly[monthly.skill.isin(chosen_skills)]
+    if not monthly_view.empty:
+        st.plotly_chart(px.line(monthly_view, x="month", y="job_postings", color="skill", markers=True), use_container_width=True)
+else:
+    st.info("No dated skill records available for the current filters.")
 
 st.subheader("Posting trend")
 trend = f.set_index("posted_date").resample("MS").size().reset_index(name="job_adverts")
