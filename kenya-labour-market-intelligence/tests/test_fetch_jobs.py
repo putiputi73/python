@@ -75,3 +75,24 @@ def test_unknown_pay_is_not_invented():
     assert row["pay_min"] is None
     assert row["pay_max"] is None
     assert row["pay_currency"] == ""
+
+
+def test_multiple_published_pay_ranges_are_preserved_not_collapsed():
+    job = {
+        "job_id": "multi-pay",
+        "title": {"state": "known", "value": "Engineer"},
+        "description": {"state": "known", "value": "Engineering role."},
+        "locations": [{"state": "known", "value": {"city": "Nairobi", "country": "KE"}}],
+        "postings": [{
+            "posting_status": "listed",
+            "pay": {"state": "known", "value": {"ranges": [
+                {"min": 100000, "max": 150000, "currency": "KES", "interval": "month"},
+                {"min": 180000, "max": 220000, "currency": "KES", "interval": "month"}
+            ]}}
+        }]
+    }
+    row = normalise_job(job)
+    assert row["pay_min"] is None
+    assert row["pay_max"] is None
+    assert row["pay_range_count"] == 2
+    assert '"min": 100000' in row["pay_ranges_json"]
