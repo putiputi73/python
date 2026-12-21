@@ -71,7 +71,7 @@ The bundled dataset is **entirely synthetic**. It is for software demonstration 
 To analyse real adverts, upload a CSV matching the schema. Collect only publicly accessible information where permitted by the source's terms, robots policy and applicable law. Prefer official APIs, open datasets or explicit permission. Respect rate limits; do not bypass logins, paywalls, CAPTCHAs or technical restrictions. Minimise personal data and never collect applicant CVs or contact details for this project.
 
 ## Schema
-See `sql/schema.sql`. The main table stores job advert metadata and description; `job_skills` stores one extracted skill per advert.
+See `sql/schema.sql`. The main table stores job advert metadata, source attribution and optional source-published pay fields; `job_skills` stores one extracted skill per advert. Multiple pay bands are retained as JSON rather than collapsed into a misleading single range.
 
 ## Limitations and next steps
 - Keyword extraction and role-family rules are explainable baselines; they cannot reliably understand context, synonyms or negation.
