@@ -148,10 +148,6 @@ if pay_fields.issubset(f.columns):
                                    title=f"Median published pay midpoint ({selected_currency} / {selected_interval})"),
                             use_container_width=True)
         salary["published_pay_range"] = salary.apply(
-            lambda row: f'{row["pay_min_num"]:,.0f}' if pd.notna(row["pay_min_num"]) else "—",
-            axis=1
-        )
-        salary["published_pay_range"] = salary.apply(
             lambda row: (
                 (f'{row["pay_min_num"]:,.0f}' if pd.notna(row["pay_min_num"]) else "—")
                 + " – "
