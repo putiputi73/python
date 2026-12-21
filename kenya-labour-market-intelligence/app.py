@@ -121,10 +121,14 @@ if pay_fields.issubset(f.columns):
         & salary["pay_interval"].fillna("").astype(str).str.strip().ne("")
         & (salary["pay_min_num"].notna() | salary["pay_max_num"].notna())
     ].copy()
+    if "pay_range_count" in f.columns:
+        multi_range_count = pd.to_numeric(f["pay_range_count"], errors="coerce").gt(1).sum()
+        if multi_range_count:
+            st.caption(f"{int(multi_range_count):,} adverts contain multiple distinct published pay bands. These are retained in the CSV and are not collapsed into one figure.")
     if salary.empty:
-        st.info("No salary ranges were disclosed in the selected adverts. The dashboard does not estimate or invent pay.")
+        st.info("No single published salary range is available in the selected adverts. The dashboard does not estimate or invent pay.")
     else:
-        salary["pay_midpoint"] = salary[["pay_min_num", "pay_max_num"]].mean(axis=1, skipna=True)
+        salary["pay_midpoint"] = (salary["pay_min_num"] + salary["pay_max_num"]) / 2
         salary_summary = (salary.groupby(["pay_currency", "pay_interval"])
                           .agg(adverts_with_pay=("job_id", "nunique"),
                                median_published_midpoint=("pay_midpoint", "median"))
@@ -156,8 +160,9 @@ if pay_fields.issubset(f.columns):
             ), axis=1
         )
         st.caption("Pay is shown exactly in the source-published currency and interval. Different currencies and intervals are never combined or converted.")
-        st.dataframe(salary[["job_title", "employer", "sector", "location", "published_pay_range", "source", "source_url"]],
-                     use_container_width=True, hide_index=True)
+        salary_display_cols = ["job_title", "employer", "sector", "location", "published_pay_range", "source", "source_url"]
+        salary_display_cols = [col for col in salary_display_cols if col in salary.columns]
+        st.dataframe(salary[salary_display_cols], use_container_width=True, hide_index=True)
 else:
     st.info("Salary analysis is available when the uploaded dataset contains published pay fields.")
 
