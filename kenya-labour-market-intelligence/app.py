@@ -110,11 +110,62 @@ if not monthly.empty:
 else:
     st.info("No dated skill records available for the current filters.")
 
+st.subheader("Published salary transparency")
+pay_fields = {"pay_min", "pay_max", "pay_currency", "pay_interval"}
+if pay_fields.issubset(f.columns):
+    salary = f.copy()
+    salary["pay_min_num"] = pd.to_numeric(salary["pay_min"], errors="coerce")
+    salary["pay_max_num"] = pd.to_numeric(salary["pay_max"], errors="coerce")
+    salary = salary[
+        salary["pay_currency"].fillna("").astype(str).str.strip().ne("")
+        & salary["pay_interval"].fillna("").astype(str).str.strip().ne("")
+        & (salary["pay_min_num"].notna() | salary["pay_max_num"].notna())
+    ].copy()
+    if salary.empty:
+        st.info("No salary ranges were disclosed in the selected adverts. The dashboard does not estimate or invent pay.")
+    else:
+        salary["pay_midpoint"] = salary[["pay_min_num", "pay_max_num"]].mean(axis=1, skipna=True)
+        salary_summary = (salary.groupby(["pay_currency", "pay_interval"])
+                          .agg(adverts_with_pay=("job_id", "nunique"),
+                               median_published_midpoint=("pay_midpoint", "median"))
+                          .reset_index()
+                          .sort_values("adverts_with_pay", ascending=False))
+        st.dataframe(salary_summary, use_container_width=True, hide_index=True)
+        currency_options = sorted(salary["pay_currency"].unique().tolist())
+        selected_currency = st.selectbox("Salary currency", currency_options)
+        interval_options = sorted(salary.loc[salary["pay_currency"] == selected_currency, "pay_interval"].unique().tolist())
+        selected_interval = st.selectbox("Pay interval", interval_options)
+        salary_view = salary[(salary["pay_currency"] == selected_currency) &
+                             (salary["pay_interval"] == selected_interval)]
+        if len(salary_view) >= 2:
+            by_sector = (salary_view.groupby("sector")["pay_midpoint"].median()
+                         .sort_values(ascending=False).reset_index())
+            st.plotly_chart(px.bar(by_sector, x="sector", y="pay_midpoint",
+                                   title=f"Median published pay midpoint ({selected_currency} / {selected_interval})"),
+                            use_container_width=True)
+        salary["published_pay_range"] = salary.apply(
+            lambda row: f'{row["pay_min_num"]:,.0f}' if pd.notna(row["pay_min_num"]) else "—",
+            axis=1
+        )
+        salary["published_pay_range"] = salary.apply(
+            lambda row: (
+                (f'{row["pay_min_num"]:,.0f}' if pd.notna(row["pay_min_num"]) else "—")
+                + " – "
+                + (f'{row["pay_max_num"]:,.0f}' if pd.notna(row["pay_max_num"]) else "—")
+                + f' {row["pay_currency"]}/{row["pay_interval"]}'
+            ), axis=1
+        )
+        st.caption("Pay is shown exactly in the source-published currency and interval. Different currencies and intervals are never combined or converted.")
+        st.dataframe(salary[["job_title", "employer", "sector", "location", "published_pay_range", "source", "source_url"]],
+                     use_container_width=True, hide_index=True)
+else:
+    st.info("Salary analysis is available when the uploaded dataset contains published pay fields.")
+
 st.subheader("Posting trend")
 trend = f.set_index("posted_date").resample("MS").size().reset_index(name="job_adverts")
 st.plotly_chart(px.line(trend, x="posted_date", y="job_adverts", markers=True), use_container_width=True)
 st.subheader("Job advert explorer")
-display_cols = ["posted_date", "job_title", "employer", "sector", "location", "experience_level", "employment_type", "education", "skills", "source"]
+display_cols = ["posted_date", "job_title", "employer", "sector", "location", "experience_level", "employment_type", "education", "skills", "pay_min", "pay_max", "pay_currency", "pay_interval", "source"]
 display_cols = [col for col in display_cols if col in f.columns]
 st.dataframe(f[display_cols].sort_values("posted_date", ascending=False), use_container_width=True, hide_index=True)
 if "attribution_required" in f.columns and f["attribution_required"].astype(str).str.lower().isin(["true", "1"]).any():
