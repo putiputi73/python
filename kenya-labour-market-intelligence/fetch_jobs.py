@@ -96,9 +96,13 @@ def normalise_job(job: dict) -> dict:
     if not isinstance(pay, dict):
         pay = {}
     pay_ranges = pay.get("ranges") if isinstance(pay.get("ranges"), list) else []
-    primary_pay = pay if pay.get("min") is not None or pay.get("max") is not None else (
-        pay_ranges[0] if pay_ranges and isinstance(pay_ranges[0], dict) else {}
-    )
+    # Do not collapse multiple published pay bands into one misleading range.
+    if len(pay_ranges) > 1:
+        primary_pay = {}
+    elif pay_ranges and isinstance(pay_ranges[0], dict):
+        primary_pay = pay_ranges[0]
+    else:
+        primary_pay = pay
     pay_min = primary_pay.get("min")
     pay_max = primary_pay.get("max")
     pay_currency = primary_pay.get("currency")
