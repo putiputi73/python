@@ -8,6 +8,7 @@ Jobseekers, recruiters and workforce planners need structured evidence about wha
 ## Current capabilities
 - Reproducible demonstration dataset generator (1,200 synthetic adverts).
 - CSV upload for a real, properly sourced dataset.
+- Optional published-pay capture and salary transparency analysis, preserving source currency and pay interval without converting or estimating.
 - Data validation and transparent keyword-based skill extraction.
 - Sector, location, experience and posting-date filters.
 - Skill frequency with advert share, role-family classification, skill co-occurrence and monthly skill-demand trends.
@@ -29,7 +30,7 @@ The project includes an optional API ingestion script for current Kenya job adve
    ```
 4. The sync script upserts records into `data/jobs.sqlite3` (one row per canonical job ID), records sync history, and exports the full latest snapshot to `data/job_postings.csv`. Re-running it is safe: unchanged IDs are not duplicated, changed records are updated, and new IDs are inserted. Restart Streamlit; the dashboard loads the saved CSV instead of generating demo data.
 
-The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
+The default is deliberately limited to 2 pages (up to 200 records). Increase it only after checking API usage and allowance. Each row retains its source and public posting URL. When the source publishes pay, the pipeline also retains the disclosed minimum, maximum, currency and interval; unknown pay remains blank. Do not publish a redistributed raw dataset unless the provider's licence and each source's attribution rules allow it. For Streamlit Cloud, add `HEADCOUNTLABS_API_KEY` under **App settings → Secrets** only if you intend to run ingestion in the hosted environment; do not put secrets in GitHub.
 
 ## Repeatable local sync
 
@@ -75,7 +76,7 @@ See `sql/schema.sql`. The main table stores job advert metadata and description;
 ## Limitations and next steps
 - Keyword extraction and role-family rules are explainable baselines; they cannot reliably understand context, synonyms or negation.
 - Job advert counts are not equivalent to unique vacancies or total employment.
-- The current sample has no salary estimates; salary analysis should only be added when a reliable source provides comparable, disclosed salary data.
+- The synthetic sample contains no salary data. Salary analytics only display pay explicitly published in a source record; currencies and intervals remain separate, and missing pay is never imputed.
 - Next iteration: calibrated NLP extraction, source registry, richer occupation taxonomy and skill-demand comparisons across trusted data sources.
 
 ## Stack
