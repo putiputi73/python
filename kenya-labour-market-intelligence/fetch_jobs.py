@@ -92,6 +92,17 @@ def normalise_job(job: dict) -> dict:
         level = "Not specified"
 
     attribution = posting.get("attribution") or {}
+    pay = value_of(posting.get("pay"), {})
+    if not isinstance(pay, dict):
+        pay = {}
+    pay_ranges = pay.get("ranges") if isinstance(pay.get("ranges"), list) else []
+    primary_pay = pay if pay.get("min") is not None or pay.get("max") is not None else (
+        pay_ranges[0] if pay_ranges and isinstance(pay_ranges[0], dict) else {}
+    )
+    pay_min = primary_pay.get("min")
+    pay_max = primary_pay.get("max")
+    pay_currency = primary_pay.get("currency")
+    pay_interval = primary_pay.get("interval")
     return {
         "job_id": str(job.get("job_id", "")),
         "posted_date": posted_date.strftime("%Y-%m-%d"),
@@ -109,6 +120,12 @@ def normalise_job(job: dict) -> dict:
         "attribution_required": bool(attribution.get("required")),
         "attribution_text": str(attribution.get("text") or ""),
         "attribution_link": str(attribution.get("link") or ""),
+        "pay_min": pay_min,
+        "pay_max": pay_max,
+        "pay_currency": str(pay_currency or ""),
+        "pay_interval": str(pay_interval or ""),
+        "pay_range_count": len(pay_ranges) if pay_ranges else int(bool(primary_pay)),
+        "pay_ranges_json": json.dumps(pay_ranges, ensure_ascii=False) if pay_ranges else "",
         "is_synthetic": False,
     }
 
@@ -162,7 +179,8 @@ def fetch_jobs(api_key: str, max_pages: int = 2, page_size: int = 100) -> pd.Dat
         "job_id", "posted_date", "job_title", "employer", "sector", "location",
         "county", "experience_level", "employment_type", "education", "description",
         "source", "source_url", "attribution_required", "attribution_text",
-        "attribution_link", "is_synthetic",
+        "attribution_link", "pay_min", "pay_max", "pay_currency", "pay_interval",
+        "pay_range_count", "pay_ranges_json", "is_synthetic",
     ]
     frame = pd.DataFrame(records, columns=columns)
     if not frame.empty:
