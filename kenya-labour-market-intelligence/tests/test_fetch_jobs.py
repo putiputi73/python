@@ -36,3 +36,42 @@ def test_normalise_real_api_shape_and_attribution():
     assert row["source_url"] == "https://example.org/jobs/1"
     assert row["attribution_required"] is True
     assert row["is_synthetic"] is False
+
+
+
+def test_normalise_preserves_published_pay_without_converting_units():
+    job = {
+        "job_id": "pay-123",
+        "title": {"state": "known", "value": "Data Analyst"},
+        "employer_name": {"state": "known", "value": "Example Kenya"},
+        "description": {"state": "known", "value": "Python and SQL required."},
+        "locations": [{"state": "known", "value": {"city": "Nairobi", "country": "KE"}}],
+        "postings": [{
+            "posting_status": "listed",
+            "source": "example_board",
+            "pay": {"state": "known", "value": {
+                "min": 120000, "max": 180000, "currency": "KES", "interval": "month"
+            }},
+            "attribution": {},
+        }],
+    }
+    row = normalise_job(job)
+    assert row["pay_min"] == 120000
+    assert row["pay_max"] == 180000
+    assert row["pay_currency"] == "KES"
+    assert row["pay_interval"] == "month"
+    assert row["pay_range_count"] == 1
+
+
+def test_unknown_pay_is_not_invented():
+    job = {
+        "job_id": "no-pay",
+        "title": {"state": "known", "value": "Research Assistant"},
+        "description": {"state": "known", "value": "Research and data collection."},
+        "locations": [{"state": "known", "value": {"city": "Nairobi", "country": "KE"}}],
+        "postings": [{"posting_status": "listed", "pay": {"state": "source_omitted"}}],
+    }
+    row = normalise_job(job)
+    assert row["pay_min"] is None
+    assert row["pay_max"] is None
+    assert row["pay_currency"] == ""
