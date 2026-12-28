@@ -12,6 +12,7 @@ Jobseekers, recruiters and workforce planners need structured evidence about wha
 - Data validation and transparent keyword-based skill extraction.
 - Sector, location, experience and posting-date filters.
 - Skill frequency with advert share, role-family classification, skill co-occurrence and monthly skill-demand trends.
+- Candidate skills-gap analyser: compare self-declared skills with filtered advert demand, rank missing skills by prevalence and export a CSV learning-priority report.
 - Downloadable filtered data.
 - SQL schema for a relational job-postings and extracted-skills store.
 - Automated tests for data quality, analytics and SQLite persistence.
@@ -75,6 +76,7 @@ See `sql/schema.sql`. The main table stores job advert metadata, source attribut
 
 ## Limitations and next steps
 - Keyword extraction and role-family rules are explainable baselines; they cannot reliably understand context, synonyms or negation.
+- The candidate skills-gap analyser is a self-assessment against the selected advert sample; it does not verify proficiency or predict hiring outcomes.
 - Job advert counts are not equivalent to unique vacancies or total employment.
 - The synthetic sample contains no salary data. Salary analytics only display pay explicitly published in a source record; currencies and intervals remain separate, and missing pay is never imputed.
 - Next iteration: calibrated NLP extraction, source registry, richer occupation taxonomy and skill-demand comparisons across trusted data sources.
