@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from analytics import add_skill_columns, monthly_skill_demand, role_family_frequency, skill_cooccurrence, skill_frequency
+from data_quality import validate_job_postings
 from generate_data import generate
 
 st.set_page_config(page_title="Kenya Labour Market Intelligence", page_icon="🇰🇪", layout="wide")
@@ -34,6 +35,19 @@ if missing:
 raw["posted_date"] = pd.to_datetime(raw["posted_date"], errors="coerce")
 raw = raw.dropna(subset=["posted_date"])
 df = add_skill_columns(raw)
+quality = validate_job_postings(raw)
+
+with st.expander("Data quality report", expanded=False):
+    q1, q2, q3, q4 = st.columns(4)
+    q1.metric("Rows loaded", f"{quality['rows']:,}")
+    q2.metric("Duplicate job IDs", f"{quality['duplicate_job_ids']:,}")
+    q3.metric("Invalid dates", f"{quality['invalid_posted_dates']:,}")
+    q4.metric("Missing required values", f"{quality['missing_required_values']:,}")
+    if quality["issues"]:
+        for issue in quality["issues"]:
+            st.warning(issue)
+    else:
+        st.success("No structural data-quality issues detected.")
 
 st.sidebar.caption(f"Loaded: {source_label}")
 if "is_active" in df.columns:
