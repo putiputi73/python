@@ -155,8 +155,10 @@ with tab_monte:
         initial_value = st.number_input("Starting portfolio value", min_value=100.0, value=10000.0, step=1000.0)
     seed = st.number_input("Random seed (reproducibility)", min_value=0, max_value=2_147_483_647, value=42, step=1)
     try:
+        # Monte Carlo compounds simple returns even when the main dashboard displays log returns.
+        simulation_returns = portfolio_returns(calculate_returns(prices, "simple"), weights)
         paths, mc = monte_carlo_simulation(
-            port, horizon_days=horizon, simulations=n_sims,
+            simulation_returns, horizon_days=horizon, simulations=n_sims,
             initial_value=initial_value, seed=int(seed),
         )
         terminal = paths.iloc[:, -1]
