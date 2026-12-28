@@ -5,6 +5,7 @@ import streamlit as st
 from analytics import add_skill_columns, monthly_skill_demand, role_family_frequency, skill_cooccurrence, skill_frequency
 from data_quality import validate_job_postings
 from generate_data import generate
+from skills_gap import build_skills_gap, skills_gap_summary
 
 st.set_page_config(page_title="Kenya Labour Market Intelligence", page_icon="🇰🇪", layout="wide")
 st.title("🇰🇪 Kenya Labour Market Intelligence")
@@ -119,6 +120,41 @@ with right:
     else:
         pairs["pair"] = pairs["skill_a"] + " + " + pairs["skill_b"]
         st.plotly_chart(px.bar(pairs.sort_values("job_postings"), x="job_postings", y="pair", orientation="h"), use_container_width=True)
+
+st.subheader("Candidate skills gap analyser")
+st.caption("Select skills you already have. The tool compares them with skills requested in the currently filtered job adverts.")
+market_skills = sorted({skill for skill_list in f["skills"] for skill in skill_list})
+candidate_skills = st.multiselect(
+    "Your current skills",
+    market_skills,
+    help="Select only skills you can genuinely demonstrate. This is a self-assessment, not an automated CV verification.",
+    key="candidate_skills",
+)
+gap = build_skills_gap(f, candidate_skills, top_n=max(1, len(market_skills)))
+summary = skills_gap_summary(gap)
+g1, g2, g3 = st.columns(3)
+g1.metric("Skills selected", f"{summary['skills_present']:,}")
+g2.metric("Market skills not selected", f"{summary['skills_missing']:,}")
+g3.metric("Coverage of tracked skills", f"{summary['coverage_pct']:.1f}%")
+missing_skills = gap[~gap["candidate_has"]].copy()
+if missing_skills.empty:
+    st.success("You selected every skill tracked in this filtered dataset.")
+else:
+    st.markdown("**Priority skills to consider developing**")
+    st.dataframe(
+        missing_skills[["skill", "job_postings", "demand_pct"]].rename(
+            columns={"skill": "Skill", "job_postings": "Job adverts", "demand_pct": "Share of filtered adverts (%)"}
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
+    st.download_button(
+        "Download my skills gap report (CSV)",
+        missing_skills[["skill", "job_postings", "demand_pct"]].to_csv(index=False).encode("utf-8"),
+        "kenya_skills_gap_report.csv",
+        "text/csv",
+    )
+st.caption("Priority is based on the share of adverts requesting each missing skill. It is a learning-priority signal, not a guarantee of employability or a measure of your proficiency.")
 
 st.subheader("Monthly skill demand")
 monthly = monthly_skill_demand(f)
