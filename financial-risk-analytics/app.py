@@ -10,6 +10,7 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 from analytics import calculate_returns, correlation_matrix, portfolio_returns, risk_metrics
 from generate_data import generate_prices
+from monte_carlo import monte_carlo_simulation
 
 st.set_page_config(
     page_title="Portfolio Risk Lab",
@@ -100,8 +101,8 @@ k3.metric("Sharpe ratio", f"{metrics['sharpe_ratio']:.2f}")
 k4.metric(f"{confidence:.1%} VaR", f"{metrics['historical_var']:.2%}")
 k5.metric("Maximum drawdown", f"{metrics['maximum_drawdown']:.2%}")
 
-tab_overview, tab_risk, tab_assets, tab_data = st.tabs(
-    ["📊 Performance", "⚠️ Risk analysis", "🧩 Asset analysis", "📁 Data"]
+tab_overview, tab_risk, tab_monte, tab_assets, tab_data = st.tabs(
+    ["📊 Performance", "⚠️ Risk analysis", "🎲 Monte Carlo", "🧩 Asset analysis", "📁 Data"]
 )
 
 with tab_overview:
@@ -141,6 +142,53 @@ with tab_risk:
     r1.metric("Historical CVaR", f"{metrics['historical_cvar']:.2%}")
     r2.metric("Worst daily return", f"{port.min():.2%}")
     r3.metric("Best daily return", f"{port.max():.2%}")
+
+with tab_monte:
+    st.subheader("Monte Carlo portfolio simulator")
+    st.caption("Historical bootstrap: each simulated day randomly samples one observed portfolio return. This preserves the observed daily return distribution without assuming normally distributed returns.")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        horizon = st.selectbox("Forecast horizon", [21, 63, 126, 252], index=3, format_func=lambda x: f"{x} trading days")
+    with c2:
+        n_sims = st.select_slider("Number of simulations", options=[1000, 2500, 5000, 10000, 25000], value=10000)
+    with c3:
+        initial_value = st.number_input("Starting portfolio value", min_value=100.0, value=10000.0, step=1000.0)
+    seed = st.number_input("Random seed (reproducibility)", min_value=0, max_value=2_147_483_647, value=42, step=1)
+    try:
+        paths, mc = monte_carlo_simulation(
+            port, horizon_days=horizon, simulations=n_sims,
+            initial_value=initial_value, seed=int(seed),
+        )
+        terminal = paths.iloc[:, -1]
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Median terminal value", f"{mc['median_terminal_value']:,.2f}")
+        m2.metric("Mean terminal value", f"{mc['mean_terminal_value']:,.2f}")
+        m3.metric("Probability of loss", f"{mc['probability_of_loss']:.1%}")
+        m4.metric("5th percentile value", f"{mc['p05_terminal_value']:,.2f}")
+
+        # Display a representative subset of paths to keep the chart responsive.
+        display_paths = paths.iloc[:min(150, len(paths))]
+        fan = go.Figure()
+        x_axis = list(range(horizon + 1))
+        for row in display_paths.itertuples(index=False, name=None):
+            fan.add_trace(go.Scatter(x=x_axis, y=row, mode="lines", line=dict(width=0.6), opacity=0.12, showlegend=False, hoverinfo="skip"))
+        fan.add_trace(go.Scatter(x=x_axis, y=paths.median(axis=0), mode="lines", name="Median path", line=dict(width=3)))
+        fan.update_layout(title="Simulated portfolio paths (up to 150 shown)", xaxis_title="Trading day", yaxis_title="Portfolio value", margin=dict(l=10, r=10, t=55, b=10))
+        st.plotly_chart(fan, use_container_width=True)
+
+        dist = px.histogram(terminal, nbins=55, title="Distribution of terminal portfolio values", labels={"value": "Terminal value"})
+        dist.add_vline(x=initial_value, line_dash="dash", annotation_text="Starting value")
+        st.plotly_chart(dist, use_container_width=True)
+
+        summary = pd.DataFrame({
+            "Statistic": ["5th percentile", "25th percentile", "Median", "75th percentile", "95th percentile", "Mean", "Probability of loss"],
+            "Value": [mc["p05_terminal_value"], mc["p25_terminal_value"], mc["median_terminal_value"], mc["p75_terminal_value"], mc["p95_terminal_value"], mc["mean_terminal_value"], mc["probability_of_loss"]],
+        })
+        st.dataframe(summary, hide_index=True, use_container_width=True)
+        st.download_button("⬇ Download all simulated paths", paths.to_csv(index=False).encode("utf-8"), "monte_carlo_paths.csv", "text/csv")
+        st.download_button("⬇ Download terminal outcomes", terminal.rename("terminal_value").to_csv(index=False).encode("utf-8"), "monte_carlo_terminal_values.csv", "text/csv")
+    except Exception as exc:
+        st.error(f"Monte Carlo simulation failed: {exc}")
 
 with tab_assets:
     left, right = st.columns(2)
@@ -185,4 +233,4 @@ with tab_data:
     st.caption(f"Price history: {prices.index.min()} to {prices.index.max()} · Assets: {len(returns.columns)}")
 
 st.divider()
-st.caption("Portfolio Risk Lab · Educational analytics only. Historical returns do not guarantee future performance. This tool is not investment advice.")
+st.caption("Portfolio Risk Lab · Educational analytics only. Historical returns do not guarantee future performance. Monte Carlo outcomes are scenarios, not forecasts or guarantees.")
