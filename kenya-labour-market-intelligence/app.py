@@ -54,6 +54,9 @@ if "is_active" in df.columns:
     include_closed = st.sidebar.checkbox("Include expired adverts", value=False)
     if not include_closed:
         df = df[df["is_active"].astype(str).str.lower().isin(["true", "1"])]
+if df.empty:
+    st.warning("No job adverts are available for the selected data source and active/expired setting.")
+    st.stop()
 sectors = st.sidebar.multiselect("Sector", sorted(df.sector.unique()), default=sorted(df.sector.unique()))
 locations = st.sidebar.multiselect("Location", sorted(df.location.unique()), default=sorted(df.location.unique()))
 levels = st.sidebar.multiselect("Experience level", sorted(df.experience_level.unique()), default=sorted(df.experience_level.unique()))
@@ -64,6 +67,10 @@ if isinstance(date_range, tuple) and len(date_range) == 2:
 else:
     start, end = pd.Timestamp(date_min), pd.Timestamp(date_max)
 f = df[df.sector.isin(sectors) & df.location.isin(locations) & df.experience_level.isin(levels) & df.posted_date.between(start, end)]
+
+if f.empty:
+    st.warning("No job adverts match the selected filters. Adjust the filters in the sidebar.")
+    st.stop()
 
 total = len(f)
 c1,c2,c3,c4 = st.columns(4)
