@@ -1,13 +1,14 @@
 # Portfolio Risk & Performance Lab
 
-A Python/Streamlit quantitative analytics workspace for exploring portfolio returns and historical risk. It supports synthetic sample prices and user-uploaded price CSVs.
+A Python/Streamlit quantitative analytics workspace for exploring portfolio returns, historical risk and simulated future scenarios.
 
 ## Features
 - Price validation and simple/log return calculations.
 - Portfolio aggregation with normalized user-entered weights.
 - Annualized return and volatility, Sharpe ratio, historical VaR/CVaR and maximum drawdown.
+- **Monte Carlo simulation using historical bootstrap resampling**, with configurable horizon, simulation count and starting value.
+- Terminal-value percentiles, probability of loss, simulated path chart and CSV exports.
 - Asset correlation matrix, return distribution and portfolio growth visualization.
-- CSV export and automated unit tests.
 
 ## Run locally
 ```bash
@@ -27,7 +28,10 @@ Upload a CSV with one date column and one or more positive numeric price columns
 pytest -q
 ```
 
-## Methodology
+## Monte Carlo methodology
+The simulator resamples observed daily portfolio returns with replacement. Each simulated path compounds those sampled returns from the selected starting value. Resampling historical portfolio returns preserves the observed empirical distribution (including skew and fat tails) better than imposing a normal distribution, but it assumes sampled days are independent and identically distributed. It does not model volatility clustering, regime changes, liquidity constraints or structural breaks. Results are scenario analysis, not predictions.
+
+## Existing risk methodology
 - Daily returns are simple percentage returns or log returns.
 - Annualization uses 252 trading periods.
 - Historical VaR is the negative empirical return quantile at the selected confidence level.
